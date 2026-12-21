@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#07080a" />
+    <title>Linoa</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="brand">
+        <div class="logo">L.</div>
+        <div>
+          <h1>Linoa</h1>
+          <p class="tagline">Private communication, federated by design.</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>サーバーを選択 / Choose a server</h2>
+        <p class="hint">
+          Linoa のサーバーURLを入力して開きます。アプリはそのサーバーが配信する Linoa Web クライアントをネイティブウィンドウで表示します。
+        </p>
+        <form id="open-form" autocomplete="off">
+          <label for="server-url">Server URL</label>
+          <div class="row">
+            <input id="server-url" name="server" type="url" inputmode="url" spellcheck="false"
+              placeholder="https://linoa.example.com" required />
+            <button type="submit" class="primary">開く / Open</button>
+          </div>
+        </form>
+        <p id="error" class="error" hidden></p>
+
+        <div id="recent-wrap" class="recent-wrap" hidden>
+          <h3>最近使ったサーバー / Recent servers</h3>
+          <ul id="recent-list" class="recent-list"></ul>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span>Linoa Native · Studio NØSa</span>
+        <button id="clear-recent" type="button" class="link">履歴を削除 / Clear history</button>
+      </footer>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

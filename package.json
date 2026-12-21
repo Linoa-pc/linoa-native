@@ -1,0 +1,28 @@
+{
+  "name": "linoa-native",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Native desktop and mobile shell for Linoa",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "build:debug": "tauri build --debug",
+    "build:no-bundle": "tauri build --no-bundle",
+    "tauri": "tauri",
+    "android:init": "tauri android init",
+    "android:dev": "tauri android dev",
+    "android:build": "tauri android build",
+    "ios:init": "tauri ios init",
+    "ios:dev": "tauri ios dev",
+    "ios:build": "tauri ios build"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  },
+  "license": "AGPL-3.0-only",
+  "author": "Studio NØSa"
+}

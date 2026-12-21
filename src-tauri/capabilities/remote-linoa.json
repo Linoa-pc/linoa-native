@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "remote-linoa",
+  "description": "Narrow native bridge for remote Linoa web clients (native notifications only)",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["https://*:*", "http://*:*"]
+  },
+  "permissions": ["allow-native-notify"]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Linoa",
+  "version": "0.2.0",
+  "identifier": "live.studio-nosa.linoa",
+  "build": {
+    "frontendDist": "../web"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Linoa",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 600,
+        "resizable": true,
+        "center": true,
+        "url": "index.html"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "SocialNetworking",
+    "shortDescription": "Native desktop and mobile shell for Linoa",
+    "longDescription": "Linoa is an open-source, federated, privacy-focused communication platform. This native shell opens your chosen Linoa server's web client in a dedicated desktop or mobile window.",
+    "copyright": "© Studio NØSa",
+    "publisher": "Studio NØSa",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "entitlements": "Entitlements.plist",
+      "infoPlist": "Info.plist"
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI3NjM3NTk3MTg3OUJDQkMKUldTOHZIa1lsM1ZqSjFWZkNMaGRGTjJ6RHQyNElsRWR0bm5oQXBVbzBTSEpHNHlwN3FiZTN3RVQK",
+      "endpoints": [
+        "https://github.com/Linoa-pc/linoa-native/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}
