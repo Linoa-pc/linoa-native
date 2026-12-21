@@ -76,33 +76,124 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           # If the updater key is password-protected, add the secret and uncomment:
           # TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          # macOS signing/notarization (add these repository secrets to enable):
-          # APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
-          # APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID
-          # Windows Authenticode signing is configured via bundle.windows
-          # (certificateThumbprint / signCommand) or a signing action.
         with:
           tagName: ${{ env.RELEASE_TAG }}
           releaseName: 'Linoa Native ${{ env.RELEASE_TAG }}'
           releaseBody: |
             ## Linoa Native ${{ env.RELEASE_TAG }}
 
-            Download the installer for your platform below.
+            Download the app for your platform below.
 
             - **Windows**: NSIS installer (`Linoa_*_x64-setup.exe`)
             - **macOS**: DMG (Apple Silicon and Intel)
             - **Linux**: AppImage / `.deb` / `.rpm`
+            - **Android**: signed arm64 APK (`Linoa_*_android-arm64.apk`) for sideloading
 
-            This app is an open-source federated desktop shell for Linoa servers.
+            This app is an open-source federated desktop and mobile shell for Linoa servers.
             Source: https://github.com/Linoa-pc/linoa-native
 
             ### Build & verification status
 
             - **Windows**: runtime-tested on Windows (NSIS installer installation/upgrade flow not yet verified).
             - **macOS / Linux**: built on GitHub Actions runners only; not yet installed or runtime-tested.
-            - Builds are currently unsigned; OS security warnings may appear.
+            - **Android**: built and signed in CI; not yet runtime-tested on a physical Android device.
+            - Desktop builds are currently unsigned; OS security warnings may appear.
           releaseDraft: true
           prerelease: false
           uploadUpdaterJson: true
           updaterJsonPreferNsis: true
           args: ${{ matrix.args }}
+
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-24.04
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "platforms;android-37.0" "build-tools;38.0.0-rc2" "ndk;30.0.16248370"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$SDK_ROOT/ndk/30.0.16248370" >> "$GITHUB_ENV"
+
+      - name: Setup Android signing
+        env:
+          ANDROID_KEY_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cd src-tauri/gen/android
+          echo "keyAlias=$ANDROID_KEY_ALIAS" > keystore.properties
+          echo "password=$ANDROID_KEY_PASSWORD" >> keystore.properties
+          echo "$ANDROID_KEY_BASE64" | base64 -d > "$RUNNER_TEMP/keystore.jks"
+          echo "storeFile=$RUNNER_TEMP/keystore.jks" >> keystore.properties
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build signed Android APK
+        run: npx tauri android build --apk --target aarch64
+
+      - name: Stage APK
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          mkdir -p dist-android
+          cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk "dist-android/Linoa_${VERSION}_android-arm64.apk"
+          ls -lh dist-android
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linoa-android-apk
+          path: dist-android/*.apk
+          if-no-files-found: error
+
+  publish-android:
+    name: Attach Android APK to release
+    needs: [build-and-release, android]
+    runs-on: ubuntu-24.04
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linoa-android-apk
+          path: dist-android
+      - name: Upload APK to release
+        run: |
+          set -euo pipefail
+          ls -lh dist-android
+          gh release upload "$RELEASE_TAG" dist-android/*.apk --repo "$GITHUB_REPOSITORY" --clobber

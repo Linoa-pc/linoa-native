@@ -109,7 +109,7 @@ https://github.com/Linoa-pc/linoa-native/releases/latest/download/latest.json
 
 ### GitHub Releases（GitHub Actions）
 
-`.github/workflows/release.yml` がタグ push（`v*`）または手動実行で Windows / macOS（arm64・x64）/ Linux をビルドし、**draft Release** を作成してインストーラーと `latest.json`、`.sig` をアップロードします。
+`.github/workflows/release.yml` がタグ push（`v*`）または手動実行で Windows / macOS（arm64・x64）/ Linux / Android をビルドし、**draft Release** を作成してインストーラー、署名済みAndroid APK（arm64）、`latest.json`、`.sig` をアップロードします。
 
 ```bash
 git tag v0.2.0
@@ -119,12 +119,6 @@ git push origin v0.2.0
 1. Actions の完了後、GitHub Releases の draft を確認
 2. 問題なければ Publish release
 3. 公開後、アプリの **Check for Updates…** と `latest.json` が新バージョンを認識します
-
-### コード署名（任意・配布時に推奨）
-
-- **Windows**: SignPath.io（OSS向け無料枠）、Azure Trusted Signing、またはコード署名証明書を取得し、`bundle.windows` の署名設定／CIの署名ステップを追加します。未署名だと SmartScreen の警告が出ます
-- **macOS**: Apple Developer Program の Developer ID で署名・公証します。必要な Secrets は `.github/workflows/release.yml` 内のコメントを参照してください
-- **Android / iOS**: ストア配布時はそれぞれの署名設定が必要です
 
 ## 起動オプション・保存データ（デスクトップ）
 
