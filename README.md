@@ -84,6 +84,16 @@ Windows の出力例:
 - `src-tauri/target/release/bundle/nsis/Linoa_0.2.0_x64-setup.exe`
 - `src-tauri/target/release/bundle/nsis/Linoa_0.2.0_x64-setup.exe.sig`
 
+### ビルド・検証状況
+
+| プラットフォーム | ビルド方法 | 検証状況 |
+| --- | --- | --- |
+| Windows | ローカル（Windows）および GitHub Actions `windows-latest` で NSIS インストーラーを生成 | アプリ本体（debug/release）の起動・単一インスタンス・トレイル常駐・ネイティブ通知・前回サーバー復元は Windows 実機で確認済み。インストーラーによるサイレントインストール／アップグレードは未検証 |
+| macOS (arm64 / x64) | GitHub Actions `macos-latest` ランナー上で `tauri build`（ローカルでは未ビルド） | **未検証**。DMG の生成のみ確認。署名・公証・実機起動は未確認 |
+| Linux (AppImage / deb / rpm) | GitHub Actions `ubuntu-22.04` ランナー上で `tauri build`（ローカルでは未ビルド） | **未検証**。パッケージ生成のみ確認。実機での起動・WebKitGTK 依存関係・トレイ動作は未確認 |
+
+> macOS / Linux 向け成果物は CI でのビルドが通っただけで、実際にインストール・起動・通話・通知等の動作確認は行っていません。また現時点の全ビルドはコード署名（Windows Authenticode / macOS Developer ID）未実施のため、OS の警告が表示される場合があります。
+
 ### 自動更新
 
 `tauri-plugin-updater` を組み込んでいます。メニューの **Check for Updates…** から最新リリースを確認し、確認ダイアログ後にダウンロード・インストールします。更新先は GitHub Releases の Latest です:

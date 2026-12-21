@@ -95,6 +95,12 @@ jobs:
 
             This app is an open-source federated desktop shell for Linoa servers.
             Source: https://github.com/Linoa-pc/linoa-native
+
+            ### Build & verification status
+
+            - **Windows**: runtime-tested on Windows (NSIS installer installation/upgrade flow not yet verified).
+            - **macOS / Linux**: built on GitHub Actions runners only; not yet installed or runtime-tested.
+            - Builds are currently unsigned; OS security warnings may appear.
           releaseDraft: true
           prerelease: false
           uploadUpdaterJson: true
