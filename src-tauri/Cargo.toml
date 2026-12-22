@@ -1,6 +1,6 @@
 [package]
 name = "linoa-native"
-version = "0.2.0"
+version = "0.3.0"
 description = "Linoa native desktop and mobile shell"
 authors = ["Studio NØSa"]
 edition = "2021"
